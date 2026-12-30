@@ -33,13 +33,13 @@ The project is structured to separate the Streamlit presentation layer from the 
 |---|---|
 | **Dashboard** | Consolidated option valuations and risk measures, with an option-price profile, simulated terminal-price distribution and delta sensitivity chart. |
 | **Stochastic Price Dynamics (GBM)** | Simulated asset-price paths, percentile bands, terminal-price distribution and summary statistics. |
-| **Black–Scholes Valuation** | European call and put prices, \(d_1\) and \(d_2\), intrinsic/time-value decomposition, pricing curves, model assumptions and put–call parity. |
+| **Black–Scholes Valuation** | European call and put prices, $d_1$ and $d_2$, intrinsic/time-value decomposition, pricing curves, model assumptions and put–call parity. |
 | **Monte Carlo Simulation** | Risk-neutral option valuation, simulated payoff distribution, convergence behaviour, standard error and confidence-interval diagnostics. |
 | **Sensitivity & Risk Measures** | Delta, Gamma, Vega, Theta and Rho, including a sensitivity heatmap and profiles across spot price and volatility. |
 
 ### Application screenshots
 
-The following screenshots are intended to show the main analytical workspaces. Save them in `assets/screenshots/` using these exact filenames.
+Explore the individual analytical workspaces below.
 
 <details>
 <summary>Stochastic Price Dynamics (GBM)</summary>
@@ -82,13 +82,13 @@ This section summarises the mathematical methods implemented in the project. The
 
 The underlying asset price is modelled using the stochastic differential equation:
 
-\[
+$$
 dS_t = \mu S_t\,dt + \sigma S_t\,dW_t
-\]
+$$
 
-The exact lognormal solution over a time increment \(\Delta t\) is:
+The exact lognormal solution over a time increment $\Delta t$ is:
 
-\[
+$$
 S_{t+\Delta t}
 =
 S_t\exp\left[
@@ -96,13 +96,13 @@ S_t\exp\left[
 +\sigma\sqrt{\Delta t}\,Z
 \right],
 \qquad Z\sim N(0,1)
-\]
+$$
 
 The GBM workspace uses the risk-free rate as the drift, corresponding to risk-neutral dynamics:
 
-\[
+$$
 \mu = r
-\]
+$$
 
 It generates multiple sample paths and summarises the distribution of terminal prices using the mean, median, standard deviation and selected percentiles.
 
@@ -112,29 +112,32 @@ The analytical engine calculates prices for European call and put options under 
 
 For a non-dividend-paying underlying:
 
-\[
+$$
 C = S_0N(d_1)-Ke^{-rT}N(d_2)
-\]
+$$
 
-\[
+$$
 P = Ke^{-rT}N(-d_2)-S_0N(-d_1)
-\]
+$$
 
 where:
 
-\[
+where:
+
+$$
 d_1 =
 \frac{\ln(S_0/K)+(r+\frac{1}{2}\sigma^2)T}
-{\sigma\sqrt{T}},
-\qquad
-d_2=d_1-\sigma\sqrt{T}
-\]
+{\sigma\sqrt{T}}
+$$
 
+$$
+d_2 = d_1-\sigma\sqrt{T}
+$$
 The application also separates each option price into intrinsic value and time value, plots option values against the underlying spot price, and checks put–call parity:
 
-\[
+$$
 C-P=S_0-Ke^{-rT}
-\]
+$$
 
 ### 3. Monte Carlo option pricing
 
@@ -142,18 +145,18 @@ The Monte Carlo engine estimates the value of a European option by simulating te
 
 For a call option:
 
-\[
+$$
 C_0=e^{-rT}\mathbb{E}^{\mathbb Q}
 \left[\max(S_T-K,0)\right]
-\]
+$$
 
 The expectation is approximated by the sample mean of discounted simulated payoffs:
 
-\[
+$$
 \widehat{C}_0 =
 \frac{e^{-rT}}{N}
 \sum_{i=1}^{N}\max(S_T^{(i)}-K,0)
-\]
+$$
 
 The implementation calculates the standard error of the estimate and tracks the running mean to visualise convergence. The Monte Carlo engine samples the exact lognormal terminal distribution; it does not need to generate a full time-step path for this European-option payoff.
 
@@ -163,11 +166,11 @@ The Greeks quantify how the Black–Scholes option value responds to changes in 
 
 | Greek | Sensitivity | Interpretation |
 |---|---|---|
-| **Delta (\(\Delta\))** | \(\partial V/\partial S\) | First-order sensitivity to the underlying spot price. |
-| **Gamma (\(\Gamma\))** | \(\partial^2 V/\partial S^2\) | Sensitivity of Delta to changes in the underlying price. |
-| **Vega (\(\nu\))** | \(\partial V/\partial \sigma\) | Sensitivity to volatility. |
-| **Theta (\(\Theta\))** | Time sensitivity | Change in option value as time passes. |
-| **Rho (\(\rho\))** | \(\partial V/\partial r\) | Sensitivity to the risk-free interest rate. |
+| **Delta ($\Delta$)** | $\frac{\partial V}{\partial S}$ | First-order sensitivity to the underlying spot price. |
+| **Gamma ($\Gamma$)** | $\frac{\partial^2 V}{\partial S^2}$ | Sensitivity of Delta to changes in the underlying price. |
+| **Vega ($\nu$)** | $\frac{\partial V}{\partial \sigma}$ | Sensitivity to volatility. |
+| **Theta ($\Theta$)** | Time sensitivity | Change in option value as time passes. |
+| **Rho ($\rho$)** | $\frac{\partial V}{\partial r}$ | Sensitivity to the risk-free interest rate. |
 
 In the implementation, Vega and Rho are expressed per one-percentage-point change, while Theta is expressed per calendar day.
 
@@ -179,11 +182,11 @@ The horizontal control bar applies a common set of market assumptions across the
 
 | Parameter | Description | Available range / choices | Default |
 |---|---|---:|---:|
-| Spot (\(S\)) | Current underlying price | 1–10,000 | 100 |
-| Strike (\(K\)) | Option strike price | 1–10,000 | 100 |
-| Volatility (\(\sigma\)) | Annualised volatility | 1%–150% | 20% |
-| Rate (\(r\)) | Continuously compounded risk-free rate | 0%–20% | 5% |
-| Tenor (\(T\)) | Time to maturity, in years | 0.01–5 years | 1 year |
+| Spot ($S$) | Current underlying price | 1–10,000 | 100 |
+| Strike ($K$) | Option strike price | 1–10,000 | 100 |
+| Volatility ($\sigma$) | Annualised volatility | 1%–150% | 20% |
+| Rate ($r$) | Continuously compounded risk-free rate | 0%–20% | 5% |
+| Tenor ($T$) | Time to maturity, in years | 0.01–5 years | 1 year |
 | Simulations | Number of Monte Carlo / GBM simulations | 1,000; 5,000; 10,000; 50,000; 100,000 | 10,000 |
 | Steps | Number of time steps for GBM paths | 50; 100; 252; 500 | 252 |
 
@@ -219,7 +222,6 @@ derivative-pricing-lab/
 │   └── screenshots/             # README application screenshots
 │
 ├── src/
-│   ├── __init__.py
 │   ├── utils.py                 # Market parameters, validation and formatting
 │   ├── gbm.py                   # Geometric Brownian Motion simulation
 │   ├── black_scholes.py         # Analytical European option pricing
@@ -228,62 +230,16 @@ derivative-pricing-lab/
 │   └── visualizations.py        # Plotly chart builders and styling
 │
 └── tests/
-    ├── __init__.py
     └── test_pricing.py          # Unit tests for numerical modules
 ```
 
-## Installation and setup
+## Live Application
 
-### Prerequisites
+**Explore Derivative Pricing Lab:** [Launch Application](https://derivatives-pricing-lab-etupctkuukwkegbad6lngy.streamlit.app/)
 
-- Python 3.10 or later
-- Git
-- pip
+The application is deployed on Streamlit Community Cloud and is accessible through a web browser.
 
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/ashutoshraghavv/Derivatives-Pricing-Lab.git
-cd Derivatives-Pricing-Lab
-```
-
-### 2. Create a virtual environment
-
-**Windows (PowerShell):**
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-
-If PowerShell blocks activation scripts in the current terminal session, run:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
-```
-
-**macOS / Linux:**
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-### 4. Run the application
-
-```bash
-streamlit run app.py
-```
-
-Streamlit will start the application locally. Open the URL shown in the terminal (typically `http://localhost:8501`).
+No local installation is required to explore the application.
 
 ## Running the tests
 
