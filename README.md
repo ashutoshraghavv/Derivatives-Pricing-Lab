@@ -1,6 +1,7 @@
 <div align="center">
 
 # Derivative Pricing Lab
+[Launch Application](https://derivatives-pricing-lab-etupctkuukwkegbad6lngy.streamlit.app/)
 
 **Quantitative research for option valuation, stochastic simulation and risk analysis.**
 
@@ -89,13 +90,7 @@ $$
 The exact lognormal solution over a time increment $\Delta t$ is:
 
 $$
-S_{t+\Delta t}
-=
-S_t\exp\left[
-\left(\mu-\frac{1}{2}\sigma^2\right)\Delta t
-+\sigma\sqrt{\Delta t}\,Z
-\right],
-\qquad Z\sim N(0,1)
+S_{t+\Delta t} = S_t \exp\left[\left(\mu-\frac{1}{2}\sigma^2\right)\Delta t + \sigma\sqrt{\Delta t}\,Z\right], \qquad Z\sim N(0,1)
 $$
 
 The GBM workspace uses the risk-free rate as the drift, corresponding to risk-neutral dynamics:
